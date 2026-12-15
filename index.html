@@ -2141,7 +2141,8 @@ body.tv #liveBanner #currentPeriodLiveBadge{white-space:normal!important;overflo
         // ===== Install window (first open + menu) =====
         let deskApi = null, deskState = 'unavailable';
         // خارج Claude (مثل GitHub Pages): تثبيت كتطبيق ويب (PWA)
-        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__pwaPrompt = e; });
+        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__pwaPrompt = e; const m = document.getElementById('installWindow'); if (m && !m.classList.contains('hidden')) openInstallWindow(false); });
+        window.addEventListener('appinstalled', () => { window.__pwaPrompt = null; try { localStorage.setItem('school_shift_install_seen', '1'); } catch (e) {} showToast('تم تثبيت البرنامج على جهازك', 'success'); });
         const isStandalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
         async function deskInit() {
             if (!window.claude) {
@@ -2183,6 +2184,9 @@ body.tv #liveBanner #currentPeriodLiveBadge{white-space:normal!important;overflo
                 </div>`;
         window.openInstallWindow = async function(fromMenu) {
             if (fromMenu && typeof toggleMenu === 'function') { try { toggleMenu(false); } catch (e) {} }
+            // تثبيت مباشر بدون نافذة عندما يسمح المتصفح بذلك
+            if (fromMenu && window.__pwaPrompt) { doPwaInstall(); return; }
+            if (fromMenu && isStandalone()) { showToast('البرنامج مثبّت على جهازك', 'info'); return; }
             let m = document.getElementById('installWindow');
             if (!m) {
                 m = document.createElement('div'); m.id = 'installWindow';
@@ -2840,6 +2844,7 @@ body.tv #liveBanner #currentPeriodLiveBadge{white-space:normal!important;overflo
             try { await navigator.clipboard.writeText(out); showToast('تم نسخ التقرير', 'success'); } catch (e) { showTextWin(out); }
         };
         { const _sw = window.switchTab; window.switchTab = function(id) { _sw(id); if (id === 'reports') renderReports(); if (id === 'todaysubs') renderTodaySubs(); }; }
+
 
 
         window.onload = function() {
