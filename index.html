@@ -3,11 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>سجل مناوبة الحصص المدرسية وإدارة البدلاء</title>
+    <title>المناوبة</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#cde8b8">
     <link rel="icon" type="image/png" href="icon-192.png">
-    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-512.png">
+    <meta name="apple-mobile-web-app-title" content="المناوبة">
+    <meta name="application-name" content="المناوبة">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
     <meta name="claude:search" content="سجل مدرسي لمناوبة الحصص يعرض كل الصفوف في الحصة الحالية مع المعلمة الأساسية والبديلة. يتيح تسجيل الغياب وتعيين البدلاء وإدارة المعلمات والصفوف وأوقات الحصص، واستيراد أسماء المعلمات من جدول PDF أو Excel. تصميم مدمج بألوان هادئة.">
@@ -348,6 +350,7 @@ body.tv #liveBanner #currentPeriodLiveBadge{white-space:normal!important;overflo
 @media (min-width:761px) and (max-width:1100px){
   body.tv #mainClassesCardsGrid .cls-main{font-size:1.05rem!important}
 }
+body.viewer .admin-only{display:none!important}
 #printReport{display:none}
 #printSubsImg{display:none}
 @media print{body.print-subs>*{display:none!important}body.print-subs #printSubsImg{display:block!important;max-width:180mm;margin:0 auto}}
@@ -386,8 +389,9 @@ body.tv #liveBanner #currentPeriodLiveBadge{white-space:normal!important;overflo
             </button>
             <div class="min-w-0 flex-1 cursor-pointer" onclick="openHeaderEdit()" title="تعديل اسم المدرسة ومشرفة المناوبة">
                 <div id="hdrSchoolName" class="text-base sm:text-xl font-extrabold text-ink truncate" style="line-height:1.3">اكتبي اسم المدرسة</div>
-                <div class="text-xs font-bold text-slate-500 truncate" style="line-height:1.4">مشرفة المناوبة: <span id="hdrSupervisor" class="text-ink font-extrabold">—</span> <i class="fa-solid fa-pen-to-square text-slate-400" style="font-size:10px"></i></div>
+                <div class="text-xs font-bold text-slate-500 truncate" style="line-height:1.4">مشرفة المناوبة: <span id="hdrSupervisor" class="text-ink font-extrabold">—</span> <i class="fa-solid fa-pen-to-square text-slate-400 admin-only" style="font-size:10px"></i></div>
             </div>
+            <button id="adminBtn" onclick="adminClick()" title="المسؤول" aria-label="المسؤول" class="w-8 h-8 rounded-full flex items-center justify-center text-xs transition flex-shrink-0"><i class="fa-solid fa-user-shield"></i><span id="adminBtnTxt" style="display:none"></span></button>
             <button onclick="toggleCredit()" title="إعداد وتصميم" aria-label="إعداد وتصميم" class="w-8 h-8 rounded-full bg-butter-200 hover:bg-butter-300 text-ink flex items-center justify-center text-xs transition flex-shrink-0"><i class="fa-solid fa-circle-info"></i></button>
         </div>
     </header>
@@ -457,7 +461,7 @@ body.tv #liveBanner #currentPeriodLiveBadge{white-space:normal!important;overflo
                     <i class="fa-solid fa-list-check ml-2"></i>
                     سجل المناوبة للحصة الحالية
                 </button>
-                    <button onclick="switchTab('substitutes')" id="tab-substitutes" class="tab-btn w-full justify-start flex items-center px-4 py-3 text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-100 transition ">
+                    <button onclick="switchTab('substitutes')" id="tab-substitutes" class="admin-only tab-btn w-full justify-start flex items-center px-4 py-3 text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-100 transition ">
                     <i class="fa-solid fa-user-clock ml-2 text-butter-500"></i>
                     تسجيل الغياب وتعيين البديلات
                 </button>
@@ -465,27 +469,27 @@ body.tv #liveBanner #currentPeriodLiveBadge{white-space:normal!important;overflo
                     <i class="fa-solid fa-list-check ml-2 text-orange-500"></i>
                     سجل البديلات لهذا اليوم
                 </button>
-                    <button onclick="switchTab('teachers')" id="tab-teachers" class="tab-btn w-full justify-start flex items-center px-4 py-3 text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-100 transition ">
+                    <button onclick="switchTab('teachers')" id="tab-teachers" class="admin-only tab-btn w-full justify-start flex items-center px-4 py-3 text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-100 transition ">
                     <i class="fa-solid fa-chalkboard-user ml-2 text-aqua-600"></i>
                     إدارة المعلمين والجداول
                 </button>
-                    <button onclick="switchTab('classes')" id="tab-classes" class="tab-btn w-full justify-start flex items-center px-4 py-3 text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-100 transition ">
+                    <button onclick="switchTab('classes')" id="tab-classes" class="admin-only tab-btn w-full justify-start flex items-center px-4 py-3 text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-100 transition ">
                     <i class="fa-solid fa-school ml-2 text-aqua-500"></i>
                     إدارة الصفوف
                 </button>
-                    <button onclick="switchTab('periods')" id="tab-periods" class="tab-btn w-full justify-start flex items-center px-4 py-3 text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-100 transition ">
+                    <button onclick="switchTab('periods')" id="tab-periods" class="admin-only tab-btn w-full justify-start flex items-center px-4 py-3 text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-100 transition ">
                     <i class="fa-solid fa-clock ml-2 text-mint-600"></i>
                     أوقات الحصص
                 </button>
-                    <button onclick="switchTab('reports')" id="tab-reports" class="tab-btn w-full justify-start flex items-center px-4 py-3 text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-100 transition">
+                    <button onclick="switchTab('reports')" id="tab-reports" class="admin-only tab-btn w-full justify-start flex items-center px-4 py-3 text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-100 transition">
                     <i class="fa-solid fa-list-check ml-2 text-butter-600"></i>
                     التقارير وعدالة الاحتياط
                 </button>
-                    <button onclick="openDataWindow();toggleMenu(false)" class="w-full justify-start flex items-center px-4 py-3 text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-100 transition">
+                    <button onclick="openDataWindow();toggleMenu(false)" class="admin-only w-full justify-start flex items-center px-4 py-3 text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-100 transition">
                     <i class="fa-solid fa-database ml-2 text-aqua-600"></i>
                     نقل البيانات لجهاز آخر
                 </button>
-                    <button onclick="openDeleteWindow();toggleMenu(false)" class="w-full justify-start flex items-center px-4 py-3 text-sm font-semibold rounded-lg text-orange-700 hover:bg-orange-50 transition">
+                    <button onclick="openDeleteWindow();toggleMenu(false)" class="admin-only w-full justify-start flex items-center px-4 py-3 text-sm font-semibold rounded-lg text-orange-700 hover:bg-orange-50 transition">
                     <i class="fa-solid fa-trash-can ml-2"></i>
                     حذف البيانات
                 </button>
@@ -497,7 +501,7 @@ body.tv #liveBanner #currentPeriodLiveBadge{white-space:normal!important;overflo
                     <i class="fa-solid fa-shield-halved ml-2 text-aqua-600"></i>
                     النسخ الاحتياطي والتنزيل
                 </button>
-                    <button onclick="switchTab('duty')" id="tab-duty" class="tab-btn w-full justify-start flex items-center px-4 py-3 text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-100 transition ">
+                    <button onclick="switchTab('duty')" id="tab-duty" class="admin-only tab-btn w-full justify-start flex items-center px-4 py-3 text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-100 transition ">
                     <i class="fa-solid fa-user-shield ml-2 text-ink"></i>
                     المناوبة اليومية
                 </button>
@@ -1051,7 +1055,10 @@ body.tv #liveBanner #currentPeriodLiveBadge{white-space:normal!important;overflo
                 <p class="text-xs font-bold text-slate-500">إعداد وتصميم</p>
                 <h3 class="text-2xl font-black text-ink">نورية فائل بيت نصيب</h3>
                 <span class="inline-block bg-butter-200 text-ink text-xs font-extrabold px-4 py-1.5 rounded-full">معلمة تقنية المعلومات</span>
-                
+                <div class="bg-paper rounded-2xl text-right space-y-1.5" style="padding:10px 14px">
+                    <div class="text-xs font-bold text-slate-500 flex items-center gap-2"><i class="fa-solid fa-school text-aqua-600"></i> المدرسة: <span id="creditSchool" class="text-ink font-extrabold">—</span></div>
+                    <div class="text-xs font-bold text-slate-500 flex items-center gap-2"><i class="fa-solid fa-user-tie text-mint-600"></i> مديرة المدرسة: <span id="creditPrincipal" class="text-ink font-extrabold">—</span></div>
+                </div>
                 <div class="flex justify-center gap-2 pt-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-mint-300"></span>
                     <span class="w-2.5 h-2.5 rounded-full bg-aqua-300"></span>
@@ -1109,20 +1116,11 @@ body.tv #liveBanner #currentPeriodLiveBadge{white-space:normal!important;overflo
             activeDay: 'الأحد',
             activePeriod: 1,
             classes: [
-                'الصف الأول/1', 'الصف الأول/2',
-                'الصف الثاني/1', 'الصف الثاني/2',
-                'الصف الثالث/1', 'الصف الثالث/2',
-                'الصف الرابع/1', 'الصف الرابع/2'
+                'الصف الأول/1', 'الصف الأول/2', 
+                'الصف الثاني/1', 'الصف الثاني/2', 
+                'الصف الثالث/1', 'الصف الثالث/2'
             ],
-            teachers: (() => {
-                const CL = ['الصف الأول/1', 'الصف الأول/2', 'الصف الثاني/1', 'الصف الثاني/2', 'الصف الثالث/1', 'الصف الثالث/2', 'الصف الرابع/1', 'الصف الرابع/2'];
-                const DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
-                return [['مريم', 'مجال أول'], ['سارة', 'مجال ثاني'], ['هند', 'اللغة الإنجليزية'], ['ليلى', 'الفنون التشكيلية']].map(([name, subject], i) => {
-                    const schedule = {};
-                    DAYS.forEach((d, di) => { schedule[d] = {}; for (let p = 1; p <= 8; p++) if ((p + i + di) % 4 !== 0) schedule[d][p] = CL[(2 * i + p + di) % 8]; });
-                    return { id: 't_demo_' + (i + 1), name, subject, schedule };
-                });
-            })(),
+            teachers: [],
             substitutions: [],
             absences: [],
             duties: {},
@@ -1253,12 +1251,12 @@ body.tv #liveBanner #currentPeriodLiveBadge{white-space:normal!important;overflo
             ensureProfiles(); syncActiveProfile();
             window.state.classes = sortClassesList(window.state.classes);
             try {
-                localStorage.setItem('school_shift_demo_db', JSON.stringify(window.state));
+                localStorage.setItem('school_shift_register_db', JSON.stringify(window.state));
             } catch(e) {}
         };
 
         function loadStateFromLocalStorage() {
-            let data = null; try { data = localStorage.getItem('school_shift_demo_db'); } catch(e) {}
+            let data = null; try { data = localStorage.getItem('school_shift_register_db'); } catch(e) {}
             if (data) {
                 try {
                     window.state = JSON.parse(data);
@@ -2847,7 +2845,139 @@ body.tv #liveBanner #currentPeriodLiveBadge{white-space:normal!important;overflo
 
 
 
+        // --- صلاحيات: مستخدم عادي / مسؤول (رقم سري) ---
+        const ADMIN_PIN = '8158';
+        const VIEWER_TABS = ['main', 'todaysubs'];
+        window.isAdmin = () => { try { return localStorage.getItem('school_shift_role') === 'admin'; } catch (e) { return false; } };
+        window.applyRole = function() {
+            const adm = isAdmin();
+            document.body.classList.toggle('viewer', !adm);
+            const b = document.getElementById('adminBtn'), t = document.getElementById('adminBtnTxt');
+            if (b) { b.style.background = adm ? '#1b1b1b' : '#f1f1f0'; b.style.color = adm ? '#fff' : '#1b1b1b'; }
+            if (t) t.textContent = adm ? 'المسؤول ✓' : 'مسؤول';
+            if (!adm) { const cur = [...document.querySelectorAll('.tab-content')].find(el => !el.classList.contains('hidden')); const id = cur ? cur.id.replace('view-', '') : 'main'; if (!VIEWER_TABS.includes(id)) switchTab('main'); }
+        };
+        window.adminClick = function() { openAdminWin(isAdmin()); };
+        window.openAdminWin = function(isIn) {
+            let m = document.getElementById('admWin');
+            if (!m) { m = document.createElement('div'); m.id = 'admWin'; m.className = 'fixed inset-0 z-[60] bg-ink-800/50 flex items-center justify-center p-4'; m.onclick = (e) => { if (e.target === m) m.classList.add('hidden'); }; document.body.appendChild(m); }
+            m.innerHTML = isIn ? `
+                <div class="bg-white w-full max-w-xs rounded-[22px] space-y-3 text-center" style="padding:18px">
+                    <div class="mx-auto rounded-full bg-mint-200 flex items-center justify-center" style="width:48px;height:48px;font-size:18px"><i class="fa-solid fa-user-shield"></i></div>
+                    <div class="text-sm font-extrabold text-ink">أنتِ الآن في وضع المسؤول</div>
+                    <div class="text-[11px] font-bold text-slate-500">يمكنك تعديل كل شيء في البرنامج.</div>
+                    <div class="bg-paper rounded-2xl space-y-2 text-right" style="padding:10px">
+                        <div class="text-xs font-extrabold text-ink">المزامنة مع جدول Google</div>
+                        <input id="syncUrlInp" value="${escHtml(syncUrl())}" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-white rounded-xl text-[11px] font-bold" style="padding:8px 10px;border:none">
+                        <button onclick="saveSyncUrl()" class="w-full bg-ink-800 text-white font-bold rounded-full text-[11px]" style="padding:8px">حفظ الرابط</button>
+                        ${syncUrl() ? `<div class="text-[10px] font-bold ${window.__sync.err ? 'text-orange-700' : 'text-mint-700'}">${window.__sync.err || (window.__sync.last ? 'متصل · آخر مزامنة ' + window.__sync.last.toLocaleTimeString('ar-OM', { hour: '2-digit', minute: '2-digit' }) : 'متصل')}</div>
+                        <div class="grid grid-cols-2 gap-1.5"><button onclick="syncPush(true)" class="bg-mint-200 text-ink font-bold rounded-full text-[11px]" style="padding:7px">إرسال الآن</button>
+                        <button onclick="copyShareLink()" class="bg-aqua-200 text-ink font-bold rounded-full text-[11px]" style="padding:7px">رابط للمعلمات</button></div>` : '<div class="text-[10px] font-bold text-slate-500">بدون رابط: التعديلات تبقى على هذا الجهاز فقط.</div>'}
+                    </div>
+                    <button onclick="adminLogout()" class="w-full bg-orange-100 text-orange-700 font-bold rounded-full text-xs" style="padding:10px">خروج من وضع المسؤول</button>
+                    <button onclick="document.getElementById('admWin').classList.add('hidden')" class="w-full bg-paper text-ink font-bold rounded-full text-xs" style="padding:9px">إغلاق</button>
+                </div>` : `
+                <div class="bg-white w-full max-w-xs rounded-[22px] space-y-3 text-center" style="padding:18px">
+                    <div class="mx-auto rounded-full bg-butter-200 flex items-center justify-center" style="width:48px;height:48px;font-size:18px"><i class="fa-solid fa-user-shield"></i></div>
+                    <div class="text-sm font-extrabold text-ink">دخول المسؤول</div>
+                    <input id="admPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="الرقم السري" onkeydown="if(event.key==='Enter')adminLogin()" class="w-full bg-paper rounded-full text-center font-extrabold" style="padding:11px;font-size:20px;letter-spacing:6px;border:none">
+                    <div id="admErr" class="text-[11px] font-bold text-orange-700" style="min-height:14px"></div>
+                    <button onclick="adminLogin()" class="w-full bg-ink-800 text-white font-bold rounded-full text-xs" style="padding:10px">دخول</button>
+                </div>`;
+            m.classList.remove('hidden');
+            setTimeout(() => { const i = document.getElementById('admPin'); if (i) i.focus(); }, 100);
+        };
+        window.adminLogin = function() {
+            const i = document.getElementById('admPin'); if (!i) return;
+            if (i.value.trim() === ADMIN_PIN) {
+                try { localStorage.setItem('school_shift_role', 'admin'); } catch (e) {}
+                document.getElementById('admWin').classList.add('hidden');
+                applyRole(); showToast('تم الدخول كمسؤول — يمكنك التعديل الآن', 'success');
+            } else { document.getElementById('admErr').textContent = 'الرقم السري غير صحيح'; i.value = ''; i.focus(); }
+        };
+        window.adminLogout = function() {
+            try { localStorage.removeItem('school_shift_role'); } catch (e) {}
+            document.getElementById('admWin').classList.add('hidden');
+            applyRole(); showToast('تم الخروج من وضع المسؤول', 'info');
+        };
+
+        // --- المزامنة عبر جدول Google ---
+        const SYNC_DEFAULT_URL = '';
+        const LOCAL_KEYS = ['activeDay', 'activePeriod', 'editingTeacherId', 'selectedAbsentTeacherId', 'editingPeriodId'];
+        window.syncUrl = () => { try { return (localStorage.getItem('school_shift_sync_url') || SYNC_DEFAULT_URL || '').trim(); } catch (e) { return SYNC_DEFAULT_URL; } };
+        const syncVer = () => { try { return Number(localStorage.getItem('school_shift_sync_ver')) || 0; } catch (e) { return 0; } };
+        const setSyncVer = (v) => { try { localStorage.setItem('school_shift_sync_ver', String(v)); } catch (e) {} };
+        window.__sync = { last: null, err: '', busy: false };
+        function sharedState() { const o = JSON.parse(JSON.stringify(window.state)); LOCAL_KEYS.forEach(k => delete o[k]); return o; }
+        window.syncPull = async function(force) {
+            const url = syncUrl(); if (!url || window.__sync.busy) return;
+            try {
+                const r = await fetch(url + (url.includes('?') ? '&' : '?') + 'ver=' + (force ? 0 : syncVer()) + '&t=' + Date.now());
+                const j = await r.json(); if (!j.ok) throw new Error('bad');
+                window.__sync.last = new Date(); window.__sync.err = '';
+                if (j.same || !j.data) { if (!j.data && !j.same && isAdmin()) syncPush(true); return; }
+                if (j.ver <= syncVer() && !force) return;
+                const remote = JSON.parse(j.data), keep = {}; LOCAL_KEYS.forEach(k => keep[k] = window.state[k]);
+                window.state = Object.assign({ absences: [], substitutions: [], duties: {} }, remote, keep);
+                ensureProfiles(); setSyncVer(j.ver);
+                try { localStorage.setItem('school_shift_register_db', JSON.stringify(window.state)); } catch (e) {}
+                window.renderAll();
+            } catch (e) { window.__sync.err = 'تعذّر الاتصال بجدول Google'; }
+            renderSyncDot();
+        };
+        let __pushT = null;
+        window.syncPush = function(now) {
+            if (!syncUrl() || !isAdmin()) return;
+            clearTimeout(__pushT);
+            __pushT = setTimeout(async () => {
+                window.__sync.busy = true; renderSyncDot();
+                try {
+                    const r = await fetch(syncUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ pin: ADMIN_PIN, data: JSON.stringify(sharedState()) }) });
+                    const j = await r.json(); if (!j.ok) throw new Error(j.error || 'bad');
+                    setSyncVer(j.ver); window.__sync.last = new Date(); window.__sync.err = '';
+                } catch (e) { window.__sync.err = 'لم تُرسل التعديلات — تحققي من الإنترنت'; }
+                window.__sync.busy = false; renderSyncDot();
+            }, now ? 0 : 1500);
+        };
+        function renderSyncDot() {
+            const b = document.getElementById('adminBtn'); if (!b) return;
+            let d = document.getElementById('syncDot');
+            if (!d) { d = document.createElement('span'); d.id = 'syncDot'; d.style.cssText = 'position:absolute;top:-2px;left:-2px;width:10px;height:10px;border-radius:50%;border:2px solid #fff'; b.style.position = 'relative'; b.appendChild(d); }
+            d.style.display = syncUrl() ? '' : 'none';
+            d.style.background = window.__sync.err ? '#f08a4b' : (window.__sync.busy ? '#ddb835' : '#7db052');
+        }
+        window.saveSyncUrl = function() {
+            const i = document.getElementById('syncUrlInp'); if (!i) return;
+            const v = i.value.trim();
+            if (v && !/^https:\/\/script\.google(usercontent)?\.com\//.test(v)) { showToast('الرابط يجب أن يبدأ بـ https://script.google.com/', 'error'); return; }
+            try { v ? localStorage.setItem('school_shift_sync_url', v) : localStorage.removeItem('school_shift_sync_url'); localStorage.removeItem('school_shift_sync_ver'); } catch (e) {}
+            if (v) { showToast('تم حفظ الرابط — جارٍ المزامنة…', 'info'); syncPull(true).then(() => { if (!window.__sync.err) showToast('تم الربط بجدول Google', 'success'); }); }
+            renderSyncDot(); openAdminWin(true);
+        };
+        window.copyShareLink = async function() {
+            const base = location.href.split('#')[0];
+            const link = base + '#sync=' + encodeURIComponent(syncUrl());
+            try { await navigator.clipboard.writeText(link); showToast('تم نسخ رابط البرنامج للمعلمات', 'success'); } catch (e) { showTextWin(link); }
+        };
+        function readSyncFromHash() {
+            const m = location.hash.match(/sync=([^&]+)/);
+            if (m) { try { localStorage.setItem('school_shift_sync_url', decodeURIComponent(m[1])); localStorage.removeItem('school_shift_sync_ver'); } catch (e) {} history.replaceState(null, '', location.href.split('#')[0]); }
+        }
+        function startSync() {
+            readSyncFromHash();
+            { const _s = window.saveStateToCloud; window.saveStateToCloud = function() { _s.apply(this, arguments); syncPush(); }; }
+            renderSyncDot();
+            if (syncUrl()) syncPull(false);
+            setInterval(() => { if (!document.hidden) syncPull(false); }, 45000);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) syncPull(false); });
+        }
+        function installRoleGuards() {
+            if (window.__roleGuards) return; window.__roleGuards = true;
+            const _sw2 = window.switchTab; window.switchTab = function(id) { if (!isAdmin() && !VIEWER_TABS.includes(id)) { openAdminWin(false); return; } _sw2(id); };
+            ['openHeaderEdit', 'openDataWindow', 'openDeleteWindow'].forEach(fn => { const f = window[fn]; if (f) window[fn] = function() { if (!isAdmin()) { if (fn !== 'openHeaderEdit') openAdminWin(false); return; } return f.apply(this, arguments); }; });
+        }
         window.onload = function() {
+            try { installRoleGuards(); applyRole(); startSync(); } catch (e) {}
             setTimeout(() => { try { applyGender(); } catch (e) {} }, 0);
             maybeFirstRunInstall();
             initCloudSync();
@@ -2908,8 +3038,8 @@ body.tv #liveBanner #currentPeriodLiveBadge{white-space:normal!important;overflo
         }
 
         window.renderHeader = function() {
-            if (window.state.schoolName === undefined) window.state.schoolName = '';
-            if (window.state.principalName === undefined) window.state.principalName = '';
+            if (window.state.schoolName === undefined) window.state.schoolName = 'مدرسة القبس للصفوف (١-٤)';
+            if (window.state.principalName === undefined) window.state.principalName = 'أ. منى سعيد المدسم الكثيري';
             const n = document.getElementById('hdrSchoolName'), sup = document.getElementById('hdrSupervisor');
             const school = (window.state.schoolName || '').trim();
             if (n) { n.textContent = school || 'اكتبي اسم المدرسة'; n.style.color = school ? '' : '#94a3b8'; }
@@ -2950,7 +3080,7 @@ body.tv #liveBanner #currentPeriodLiveBadge{white-space:normal!important;overflo
                             </div>
                         </div>
                         <label class="block text-[11px] font-bold text-slate-500">اسم المدرسة
-                            <input id="hdrSchoolInp" value="${escHtml(window.state.schoolName || '')}" placeholder="مثال: مدرسة النور للتعليم الأساسي" class="w-full bg-paper rounded-xl text-sm font-extrabold text-ink mt-1" style="padding:9px 12px">
+                            <input id="hdrSchoolInp" value="${escHtml(window.state.schoolName || '')}" placeholder="مثال: مدرسة القبس للتعليم الأساسي" class="w-full bg-paper rounded-xl text-sm font-extrabold text-ink mt-1" style="padding:9px 12px">
                         </label>
                         <label class="block text-[11px] font-bold text-slate-500">اسم مديرة المدرسة
                             <input id="hdrPrincipalInp" value="${escHtml(window.state.principalName || '')}" placeholder="اسم المديرة" class="w-full bg-paper rounded-xl text-sm font-extrabold text-ink mt-1" style="padding:9px 12px">

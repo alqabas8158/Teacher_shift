@@ -1,6 +1,6 @@
 {
-  "name": "سجل مناوبة الحصص المدرسية",
-  "short_name": "سجل المناوبة",
+  "name": "المناوبة",
+  "short_name": "المناوبة",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
